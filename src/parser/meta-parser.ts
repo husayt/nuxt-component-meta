@@ -1,5 +1,6 @@
 import { performance } from 'perf_hooks'
 import fs, { existsSync } from 'fs'
+import { pathToFileURL } from 'node:url'
 import { dirname, join, relative } from 'pathe'
 import { logger } from '@nuxt/kit'
 import type { createCheckerByJson } from 'vue-component-meta'
@@ -10,6 +11,10 @@ import { defu } from 'defu'
 import { refineMeta } from './utils'
 import { tryResolveTypesDeclaration, createMetaChecker  } from './checker'
 import { optimiseJSON } from './optimiser'
+
+/** from https://github.com/unjs/std-env */
+const platform: string = globalThis.process?.platform || "";
+const isWindows: boolean = /^win/i.test(platform);
 
 export function useComponentMetaParser (
   {
@@ -80,7 +85,7 @@ export function useComponentMetaParser (
       if (isExcluded(component)) { continue }
       if (!component.filePath || !component.pascalName) { continue }
 
-      const filePath = resolvePathSync(component.filePath)
+      const filePath = resolvePathSync(isWindows ? pathToFileURL(component.filePath).href :component.filePath)
 
       components[component.pascalName] = {
         ...component,
